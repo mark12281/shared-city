@@ -1,0 +1,40 @@
+{
+  "schema": "shared-city/stall-template/1",
+  "id": "stall-handmade",
+  "name": "手作摊",
+  "summary": "工作台加矮展架，适合卖手作小物",
+  "version": 1,
+  "bounds": { "width": 4, "depth": 4, "height": 3 },
+  "objects": [
+    { "kind": "box", "position": { "x": 0, "y": 0.05, "z": 0 }, "width": 3.8, "height": 0.1, "depth": 3.8, "color": "#9a7bb0" },
+    { "kind": "model", "asset": "kenney/furniture-kit/desk.glb", "position": { "x": 0, "y": 0.1, "z": 0.7 }, "scale": 2.6 },
+    { "kind": "model", "asset": "kenney/furniture-kit/bookcaseOpenLow.glb", "position": { "x": 0, "y": 0.1, "z": -1.5 }, "scale": 3 },
+    { "kind": "model", "asset": "kenney/furniture-kit/stoolBar.glb", "position": { "x": 1.15, "y": 0.1, "z": -0.35 }, "scale": 2.6 },
+    { "kind": "model", "asset": "kenney/furniture-kit/lampSquareFloor.glb", "position": { "x": -1.55, "y": 0.1, "z": -0.1 }, "scale": 1.6 },
+    { "kind": "model", "asset": "kenney/furniture-kit/pottedPlant.glb", "position": { "x": -1.55, "y": 0.1, "z": 1.35 }, "scale": 3 },
+    { "kind": "model", "asset": "kenney/furniture-kit/pottedPlant.glb", "position": { "x": 1.55, "y": 0.1, "z": 1.35 }, "scale": 3 },
+    { "kind": "model", "asset": "kenney/furniture-kit/cardboardBoxClosed.glb", "position": { "x": 1.3, "y": 0.1, "z": -1.4 }, "scale": 2.5 },
+    { "kind": "box", "position": { "x": 0, "y": 2.45, "z": 0.2 }, "rotation": { "x": -8, "y": 0, "z": 0 }, "width": 3.9, "height": 0.08, "depth": 2.8, "color": "#7c5295" },
+    { "kind": "box", "position": { "x": -1.82, "y": 1.11, "z": 1.45 }, "width": 0.08, "height": 2.22, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": 1.82, "y": 1.11, "z": 1.45 }, "width": 0.08, "height": 2.22, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": -1.82, "y": 1.3, "z": -1.35 }, "width": 0.08, "height": 2.6, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": 1.82, "y": 1.3, "z": -1.35 }, "width": 0.08, "height": 2.6, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "plane", "position": { "x": 0, "y": 2.5, "z": 1.5 }, "rotation": { "x": -8, "y": 0, "z": 0 }, "width": 2.4, "height": 0.55, "slot": "sign", "color": "#4a3b63", "doubleSided": true },
+    { "kind": "plane", "position": { "x": 0, "y": 2.05, "z": 1.58 }, "width": 2.2, "height": 0.35, "slot": "banner", "color": "#e0b34c", "doubleSided": true },
+    { "kind": "plane", "position": { "x": 0, "y": 1.4, "z": 1.05 }, "rotation": { "x": -20, "y": 0, "z": 0 }, "width": 0.9, "height": 0.55, "slot": "description", "color": "#f3e9d2" },
+    { "kind": "plane", "position": { "x": -0.7, "y": 1.55, "z": -1.38 }, "rotation": { "x": -6, "y": 0, "z": 0 }, "width": 0.5, "height": 0.5, "slot": "item-1", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": 0, "y": 1.55, "z": -1.38 }, "rotation": { "x": -6, "y": 0, "z": 0 }, "width": 0.5, "height": 0.5, "slot": "item-2", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": 0.7, "y": 1.55, "z": -1.38 }, "rotation": { "x": -6, "y": 0, "z": 0 }, "width": 0.5, "height": 0.5, "slot": "item-3", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": -0.6, "y": 1.35, "z": 0.9 }, "rotation": { "x": -10, "y": 0, "z": 0 }, "width": 0.5, "height": 0.5, "slot": "item-4", "color": "#e8e2d0" }
+  ],
+  "slots": [
+    { "id": "sign", "label": "招牌", "hint": "摊位上方的招牌图，建议横长图（如 800×200）", "type": "image", "defaultRender": "title" },
+    { "id": "description", "label": "说明牌", "hint": "摆在摊位前的说明牌图片", "type": "image", "defaultRender": "description" },
+    { "id": "banner", "label": "横幅", "hint": "悬挂的横幅图，建议横长图（如 1200×210）", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-1", "label": "展品图一", "hint": "展架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-2", "label": "展品图二", "hint": "展架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-3", "label": "展品图三", "hint": "展架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-4", "label": "展品图四", "hint": "工作台上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" }
+  ],
+  "defaults": { "title": "我的手作摊", "description": "一针一线，亲手而作。" }
+}

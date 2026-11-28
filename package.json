@@ -1,0 +1,28 @@
+{
+  "name": "shared-city",
+  "private": true,
+  "version": "0.1.0",
+  "description": "共享城市 第一版可玩垂直切片（市集大街）",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace @shared-city/server",
+    "dev:client": "npm run dev --workspace @shared-city/client",
+    "build": "npm run build --workspace @shared-city/shared && npm run build --workspace @shared-city/client && npm run build --workspace @shared-city/server",
+    "start": "npm run start --workspace @shared-city/server",
+    "test": "npm run build --workspace @shared-city/shared && npm test --workspace @shared-city/shared && npm test --workspace @shared-city/server",
+    "demo:agent": "node scripts/demo-agent.mjs",
+    "assets:manifest": "node scripts/gen-asset-manifest.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
