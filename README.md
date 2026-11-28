@@ -260,3 +260,13 @@ npm test
 ## 十一、协议版本管理
 
 `skill.md` 按协议版本锁定（当前版本 **1**，常量在 `packages/shared/src/constants.ts`）。任何规则变更都必须：递增 `PROTOCOL_VERSION` → 同步修改 `skill.md` → 通过启动期一致性检查。Agent 携带旧版本头操作会收到 `426 Upgrade Required`，被引导重新读取新版 skill.md——Agent 不盲从远端随时变化的指令。
+
+## 十二、素材工坊
+
+素材工坊是一个在开发机上运行的本机小网站，用于经现有中转站调用内网 GPU 电脑上的 ComfyUI / Hunyuan3D，把参考图连续生成为 3D 模型（GLB），支持连续队列生成和中途打断。它不参与游戏运行时（摊位、街道、API 均不受影响），详细说明见 [`tools/asset-studio/README.md`](tools/asset-studio/README.md)。
+
+- **目录位置**：仓库里的位置是 `tools/asset-studio/`；你的电脑上如果已有独立拷贝 `D:\游戏\shared-city-asset-studio`，也可以继续直接用那份，两者代码相同。
+- **本机运行**：进入该目录后执行 `python server.py`，或双击 `start.ps1` / `start.bat`，然后打开 http://127.0.0.1:8787/（服务只监听 `127.0.0.1`，外网访问不到）。
+- **成品输出**：生成的 GLB 默认写到本机 `D:\游戏\shared-city-assets`。
+- **中转口令**：只从本机 `D:\github\comfy-relay-bundle\RELAY_TOKEN.txt` 读取，或环境变量 `RELAY_TOKEN`；**口令禁止写入仓库**。
+- **不入库内容**：`config.local.json`、`inbox/`、`outputs/`、`.queue-state.json`、`__pycache__/` 以及任何口令文件都不要提交（`tools/asset-studio/.gitignore` 已配置忽略）。

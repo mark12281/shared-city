@@ -1,0 +1,10 @@
+config.local.json
+__pycache__/
+*.pyc
+.queue-state.json
+outputs/
+*.glb
+*.zip
+
+inbox/
+.queue-state.json

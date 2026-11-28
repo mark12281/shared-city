@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>共享城市 · 素材工坊</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">共享城市</p>
+      <h1>素材工坊</h1>
+      <p class="lead">把参考图排进队列，经现有中转站交给内网 GPU 上的 ComfyUI / Hunyuan3D。一个生成完再自动开始下一个，成品 GLB 会回到这台电脑。随时可以中途打断。</p>
+    </header>
+
+    <section class="panel status-panel">
+      <div>
+        <h2>连接</h2>
+        <p id="conn-line" class="status-line">正在检查中转站…</p>
+        <p id="token-line" class="hint"></p>
+      </div>
+      <button type="button" id="btn-health">重新测连通</button>
+    </section>
+
+    <section class="panel">
+      <h2>参数</h2>
+      <div class="grid-4">
+        <label>检查点
+          <input id="ckpt" type="text" />
+        </label>
+        <label>采样步数
+          <input id="steps" type="number" min="4" max="50" />
+        </label>
+        <label>Latent 分辨率
+          <input id="resolution" type="number" min="512" max="4096" />
+        </label>
+        <label>八叉树分辨率
+          <input id="octree" type="number" min="64" max="512" />
+        </label>
+      </div>
+      <p class="hint">成品保存在 <code id="output-dir"></code>。分辨率越大越吃显存，第一次建议用默认值。</p>
+    </section>
+
+    <section class="panel">
+      <h2>加入队列</h2>
+      <label class="drop" id="drop">
+        <input id="files" type="file" accept="image/*" multiple hidden />
+        <span>把多张参考图拖到这里，或点击选择。一次可以加很多张，会按顺序一张接一张生成。</span>
+      </label>
+      <div class="preview-row" id="previews"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-add">加入并开始连续生成</button>
+        <button type="button" id="btn-add-only">只加入队列，暂不开始</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>队列</h2>
+        <div class="actions">
+          <button type="button" class="primary" id="btn-start">开始连续生成</button>
+          <button type="button" class="danger" id="btn-cancel">中途打断</button>
+          <button type="button" id="btn-clear">清除已结束项</button>
+        </div>
+      </div>
+      <p id="queue-empty" class="hint">还没有条目。加入参考图后即可开始。</p>
+      <ul class="queue" id="queue"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>运行日志</h2>
+      <pre class="log" id="log">等待操作</pre>
+    </section>
+  </main>
+  <script src="./js/app.js"></script>
+</body>
+</html>
