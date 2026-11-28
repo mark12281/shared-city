@@ -10,6 +10,9 @@
   "steps": 20,
   "resolution": 3072,
   "octreeResolution": 256,
+  "imageCkptName": "DreamShaperXL_Turbo_v2_1.safetensors",
+  "imageSteps": 6,
+  "imageCfg": 2.0,
   "timeoutSec": 3600,
   "pollIntervalMs": 4000
 }

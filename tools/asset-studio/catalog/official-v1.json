@@ -1,0 +1,242 @@
+{
+  "id": "official-v1",
+  "name": "第一批官方展品",
+  "version": 1,
+  "description": "按四种官方摊位模板自动生成货架展品图（必要时再从图生成 3D）和横幅底图。招牌与说明牌由游戏直接绘制标题/说明，不走生成，避免乱字。全部为原创通用物，不含商标与可读品牌文字。",
+  "imageModel": {
+    "ckptName": "DreamShaperXL_Turbo_v2_1.safetensors",
+    "steps": 6,
+    "cfg": 2.0,
+    "sampler": "dpmpp_sde",
+    "scheduler": "karras",
+    "denoise": 1.0
+  },
+  "meshModel": {
+    "ckptName": "hunyuan_3d_v2.1.safetensors",
+    "steps": 20,
+    "resolution": 3072,
+    "octreeResolution": 256
+  },
+  "items": [
+    {
+      "id": "snack-item-1",
+      "name": "竹笼包子",
+      "templateId": "stall-snack",
+      "slot": "item-1",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a pair of fluffy steamed buns sitting in a small bamboo steamer, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "snack-item-2",
+      "name": "原味奶茶杯",
+      "templateId": "stall-snack",
+      "slot": "item-2",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a simple paper cup of milk tea with a straw, unmarked cup, no logo, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "snack-item-3",
+      "name": "烤串",
+      "templateId": "stall-snack",
+      "slot": "item-3",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a grilled meat skewer on a wooden stick, lightly charred, appetizing, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "snack-item-4",
+      "name": "冰糖葫芦",
+      "templateId": "stall-snack",
+      "slot": "item-4",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a tanghulu candied hawthorn skewer with a shiny sugar coating, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "grocery-item-1",
+      "name": "素色陶瓷杯",
+      "templateId": "stall-grocery",
+      "slot": "item-1",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a plain ceramic mug, unbranded, soft glaze, sturdy handle, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "grocery-item-2",
+      "name": "叠好的棉毛巾",
+      "templateId": "stall-grocery",
+      "slot": "item-2",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a neatly folded cotton hand towel, solid muted color, no pattern logo, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "grocery-item-3",
+      "name": "肥皂块",
+      "templateId": "stall-grocery",
+      "slot": "item-3",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a simple rectangular bar of unscented soap, no wrapper typography, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "grocery-item-4",
+      "name": "小篮苹果",
+      "templateId": "stall-grocery",
+      "slot": "item-4",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a small wicker basket filled with red apples, no stickers, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "books-item-1",
+      "name": "素面精装书叠",
+      "templateId": "stall-books",
+      "slot": "item-1",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a small stack of hardcover books with blank plain covers and no readable titles, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "books-item-2",
+      "name": "牛皮纸笔记本",
+      "templateId": "stall-books",
+      "slot": "item-2",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a kraft paper notebook, closed, blank cover, no text, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "books-item-3",
+      "name": "木质书签",
+      "templateId": "stall-books",
+      "slot": "item-3",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a simple wooden bookmark, smooth grain, no carved letters, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "books-item-4",
+      "name": "木铅笔筒",
+      "templateId": "stall-books",
+      "slot": "item-4",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a small wooden pencil cup holding a few plain pencils, no branding, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "handmade-item-1",
+      "name": "素烧陶瓶",
+      "templateId": "stall-handmade",
+      "slot": "item-1",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a small unglazed clay vase, handmade, slightly imperfect, empty, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "handmade-item-2",
+      "name": "针织小袋",
+      "templateId": "stall-handmade",
+      "slot": "item-2",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a small knitted wool pouch in a solid warm color, no logos, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "handmade-item-3",
+      "name": "木勺",
+      "templateId": "stall-handmade",
+      "slot": "item-3",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a hand-carved wooden cooking spoon, smooth, no text, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "handmade-item-4",
+      "name": "蜂蜡蜡烛",
+      "templateId": "stall-handmade",
+      "slot": "item-4",
+      "kind": "image_then_3d",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "a simple unscented beeswax pillar candle, no label, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "snack-banner",
+      "name": "小吃摊横幅底图",
+      "templateId": "stall-snack",
+      "slot": "banner",
+      "kind": "image",
+      "width": 1536,
+      "height": 384,
+      "prompt": "a wide decorative fabric stall banner in warm red and amber, empty cloth, floral geometric pattern only, no letters, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "grocery-banner",
+      "name": "杂货摊横幅底图",
+      "templateId": "stall-grocery",
+      "slot": "banner",
+      "kind": "image",
+      "width": 1536,
+      "height": 384,
+      "prompt": "a wide decorative fabric stall banner in olive green and mustard, empty cloth, simple geometric pattern only, no letters, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "books-banner",
+      "name": "书摊横幅底图",
+      "templateId": "stall-books",
+      "slot": "banner",
+      "kind": "image",
+      "width": 1536,
+      "height": 384,
+      "prompt": "a wide decorative fabric stall banner in deep teal and cream, empty cloth, subtle bookish ornament pattern, no letters, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    },
+    {
+      "id": "handmade-banner",
+      "name": "手作摊横幅底图",
+      "templateId": "stall-handmade",
+      "slot": "banner",
+      "kind": "image",
+      "width": 1536,
+      "height": 384,
+      "prompt": "a wide decorative fabric stall banner in clay orange and linen, empty cloth, handcraft weave pattern, no letters, stylized game-ready product photo, single object only, centered, three-quarter view, clean studio lighting, plain light beige background, sharp silhouette, slightly simplified shapes, no logo, no brand, no text, no watermark, no hands, no people",
+      "negativePrompt": "text, letters, words, watermark, logo, trademark, brand name, label typography, people, hands, fingers, multiple objects, cluttered background, messy table, nsfw, nude, gore, blurry, cropped, deformed, extra limbs, photoreal celebrity"
+    }
+  ]
+}

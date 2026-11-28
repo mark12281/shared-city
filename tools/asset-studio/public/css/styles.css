@@ -160,3 +160,69 @@ code { font-family: Consolas, "Sarasa Mono SC", monospace; font-size: 0.88em; }
   .status-panel, .row-head { flex-direction: column; align-items: stretch; }
   .queue li { grid-template-columns: 64px 1fr; }
 }
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.inline input { width: auto; margin: 0; }
+.catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.catalog-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  background: #fff;
+}
+.catalog-item header {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+.catalog-item label.pick {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--ink);
+  cursor: pointer;
+  flex: 1;
+}
+.catalog-item .who { font-size: 0.82rem; color: var(--muted); margin: 0.15rem 0 0; }
+.catalog-item textarea {
+  width: 100%;
+  min-height: 4.2rem;
+  margin-top: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+.ph {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  background: #eee8de;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 0.3rem;
+}
+.badge.image { background: #e4ecf5; color: #2b5074; }

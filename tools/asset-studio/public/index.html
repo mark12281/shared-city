@@ -11,7 +11,7 @@
     <header>
       <p class="eyebrow">共享城市</p>
       <h1>素材工坊</h1>
-      <p class="lead">把参考图排进队列，经现有中转站交给内网 GPU 上的 ComfyUI / Hunyuan3D。一个生成完再自动开始下一个，成品 GLB 会回到这台电脑。随时可以中途打断。</p>
+      <p class="lead">不必自己准备参考图或想提示词。官方清单已按四种摊位模板写好，一点按钮就会在 48G GPU 上先出图，再从图生成 3D。一个做完自动做下一个，随时可以中途打断。</p>
     </header>
 
     <section class="panel status-panel">
@@ -24,12 +24,31 @@
     </section>
 
     <section class="panel">
+      <h2>官方素材清单</h2>
+      <p class="hint">第一批是四种摊位各 4 件货架展品（先出图再出 3D），外加 4 张横幅底图（只出图）。招牌和说明牌由游戏直接画标题和说明，不走生成，避免乱字。全部是通用原创物，不含商标。提示词可以改，改完会记在本机。已完成的默认会跳过。</p>
+      <p id="catalog-summary" class="hint"></p>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-catalog-all">按清单自动生成图片和 3D</button>
+        <button type="button" id="btn-catalog-images">只生成图片</button>
+        <button type="button" id="btn-save-prompts">保存提示词修改</button>
+        <label class="inline"><input type="checkbox" id="force-regen" /> 重新生成已有成品</label>
+      </div>
+      <div id="catalog-list" class="catalog-list"></div>
+    </section>
+
+    <section class="panel">
       <h2>参数</h2>
       <div class="grid-4">
-        <label>检查点
+        <label>文生图检查点
+          <input id="image-ckpt" type="text" />
+        </label>
+        <label>出图步数
+          <input id="image-steps" type="number" min="2" max="50" />
+        </label>
+        <label>3D 检查点
           <input id="ckpt" type="text" />
         </label>
-        <label>采样步数
+        <label>3D 采样步数
           <input id="steps" type="number" min="4" max="50" />
         </label>
         <label>Latent 分辨率
@@ -39,14 +58,14 @@
           <input id="octree" type="number" min="64" max="512" />
         </label>
       </div>
-      <p class="hint">成品保存在 <code id="output-dir"></code>。分辨率越大越吃显存，第一次建议用默认值。</p>
+      <p class="hint">成品保存在 <code id="output-dir"></code>。第一批 16 件 3D 可能要跑较长时间，可以先点「只生成图片」。分辨率越大越吃显存，第一次建议用默认值。</p>
     </section>
 
     <section class="panel">
-      <h2>加入队列</h2>
+      <h2>自定义参考图（可选）</h2>
       <label class="drop" id="drop">
         <input id="files" type="file" accept="image/*" multiple hidden />
-        <span>把多张参考图拖到这里，或点击选择。一次可以加很多张，会按顺序一张接一张生成。</span>
+        <span>如果只想用自己的图生成 3D，把参考图拖到这里。官方清单不需要这一步。</span>
       </label>
       <div class="preview-row" id="previews"></div>
       <div class="actions">
@@ -64,7 +83,7 @@
           <button type="button" id="btn-clear">清除已结束项</button>
         </div>
       </div>
-      <p id="queue-empty" class="hint">还没有条目。加入参考图后即可开始。</p>
+      <p id="queue-empty" class="hint">还没有条目。点上方「按清单自动生成」，或加入自定义参考图。</p>
       <ul class="queue" id="queue"></ul>
     </section>
 

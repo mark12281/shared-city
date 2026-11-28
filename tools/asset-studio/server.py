@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""共享城市素材工坊：本机排队，经现有中转站调用内网 ComfyUI，连续生成并收回 GLB。"""
+"""共享城市素材工坊：按官方清单自动写提示词，经中转站在 48G GPU 上文生图、再图生 3D。"""
 
 from __future__ import annotations
 
@@ -20,6 +20,10 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 STATE_PATH = ROOT / ".queue-state.json"
+CATALOG_DIR = ROOT / "catalog"
+DEFAULT_CATALOG_ID = "official-v1"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+MESH_EXTS = {".glb", ".gltf"}
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -48,6 +52,9 @@ def load_settings() -> dict[str, Any]:
     cfg["steps"] = int(cfg.get("steps") or 20)
     cfg["resolution"] = int(cfg.get("resolution") or 3072)
     cfg["octreeResolution"] = int(cfg.get("octreeResolution") or 256)
+    cfg["imageCkptName"] = str(cfg.get("imageCkptName") or "DreamShaperXL_Turbo_v2_1.safetensors")
+    cfg["imageSteps"] = int(cfg.get("imageSteps") or 6)
+    cfg["imageCfg"] = float(cfg.get("imageCfg") or 2.0)
     cfg["outputDir"] = str(cfg.get("outputDir") or r"D:\游戏\shared-city-assets")
     cfg["tokenFile"] = str(cfg.get("tokenFile") or r"D:\github\comfy-relay-bundle\RELAY_TOKEN.txt")
     return cfg
@@ -71,8 +78,66 @@ def public_config(cfg: dict[str, Any], token_ok: bool) -> dict[str, Any]:
         "steps": int(cfg.get("steps") or 20),
         "resolution": int(cfg.get("resolution") or 3072),
         "octreeResolution": int(cfg.get("octreeResolution") or 256),
+        "imageCkptName": cfg.get("imageCkptName"),
+        "imageSteps": int(cfg.get("imageSteps") or 6),
+        "imageCfg": float(cfg.get("imageCfg") or 2.0),
         "tokenReady": token_ok,
         "tokenFile": str(cfg.get("tokenFile") or ""),
+    }
+
+
+def load_catalog(catalog_id: str = DEFAULT_CATALOG_ID) -> dict[str, Any]:
+    path = CATALOG_DIR / f"{catalog_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"找不到素材清单：{path.name}")
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    overrides = _load_json(CATALOG_DIR / "overrides.json")
+    by_id = (overrides.get(catalog_id) or {}) if isinstance(overrides, dict) else {}
+    for item in catalog.get("items") or []:
+        patch = by_id.get(item.get("id")) or {}
+        if patch.get("prompt"):
+            item["prompt"] = patch["prompt"]
+        if patch.get("negativePrompt"):
+            item["negativePrompt"] = patch["negativePrompt"]
+    return catalog
+
+
+def save_catalog_overrides(catalog_id: str, overrides: dict[str, Any]) -> None:
+    path = CATALOG_DIR / "overrides.json"
+    data = _load_json(path)
+    current = dict(data.get(catalog_id) or {})
+    for item_id, patch in (overrides or {}).items():
+        if not isinstance(patch, dict):
+            continue
+        entry = dict(current.get(item_id) or {})
+        if "prompt" in patch and patch["prompt"] is not None:
+            entry["prompt"] = str(patch["prompt"])
+        if "negativePrompt" in patch and patch["negativePrompt"] is not None:
+            entry["negativePrompt"] = str(patch["negativePrompt"])
+        current[item_id] = entry
+    data[catalog_id] = current
+    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def find_existing_assets(dest: Path) -> dict[str, Any]:
+    images = []
+    meshes = []
+    if dest.is_dir():
+        for p in sorted(dest.iterdir()):
+            if not p.is_file():
+                continue
+            ext = p.suffix.lower()
+            if ext in IMAGE_EXTS:
+                images.append(p)
+            elif ext in MESH_EXTS:
+                meshes.append(p)
+    return {
+        "image": bool(images),
+        "mesh": bool(meshes),
+        "imagePath": str(images[0]) if images else None,
+        "meshPath": str(meshes[0]) if meshes else None,
+        "dir": str(dest),
     }
 
 
@@ -136,6 +201,52 @@ def build_hunyuan_prompt(opts: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def build_sdxl_txt2img_prompt(opts: dict[str, Any]) -> dict[str, Any]:
+    ckpt = opts.get("imageCkptName") or "DreamShaperXL_Turbo_v2_1.safetensors"
+    prompt = str(opts.get("prompt") or "").strip()
+    if not prompt:
+        raise RuntimeError("缺少文生图提示词")
+    negative = str(opts.get("negativePrompt") or "")
+    seed = opts.get("seed")
+    if not isinstance(seed, int):
+        seed = int(time.time() * 1000) % 1_000_000_000
+    steps = int(opts.get("imageSteps") or 6)
+    cfg = float(opts.get("imageCfg") or 2.0)
+    width = int(opts.get("width") or 1024)
+    height = int(opts.get("height") or 1024)
+    sampler = str(opts.get("sampler") or "dpmpp_sde")
+    scheduler = str(opts.get("scheduler") or "karras")
+    return {
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
+        "2": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["1", 1]}},
+        "3": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["1", 1]}},
+        "4": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {"width": width, "height": height, "batch_size": 1},
+        },
+        "5": {
+            "class_type": "KSampler",
+            "inputs": {
+                "model": ["1", 0],
+                "seed": seed,
+                "steps": steps,
+                "cfg": cfg,
+                "sampler_name": sampler,
+                "scheduler": scheduler,
+                "positive": ["2", 0],
+                "negative": ["3", 0],
+                "latent_image": ["4", 0],
+                "denoise": 1.0,
+            },
+        },
+        "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
+        "7": {
+            "class_type": "SaveImage",
+            "inputs": {"images": ["6", 0], "filename_prefix": "sharedcity/txt2img"},
+        },
+    }
+
+
 class RelayError(RuntimeError):
     pass
 
@@ -189,7 +300,7 @@ def encode_multipart(
     for field, filename, content, ctype in files:
         chunks.append(f"--{boundary}\r\n".encode())
         chunks.append(
-            f'Content-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'.encode()
+            f'Content-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'.encode("utf-8")
         )
         chunks.append(f"Content-Type: {ctype}\r\n\r\n".encode())
         chunks.append(content)
@@ -215,6 +326,21 @@ class Studio:
         self.logs.append({"t": time.time(), "m": message})
         self.logs = self.logs[-300:]
         print(f"[studio] {message}", flush=True)
+
+    def item_dest_dir(self, item: dict[str, Any]) -> Path:
+        if item.get("catalogId") and item.get("catalogItemId"):
+            return Path(self.cfg["outputDir"]) / str(item["catalogId"]) / str(item["catalogItemId"])
+        return Path(self.cfg["outputDir"]) / item["id"]
+
+    def catalog_dest(self, catalog_id: str, item_id: str) -> Path:
+        return Path(self.cfg["outputDir"]) / catalog_id / item_id
+
+    def existing_map(self, catalog_id: str = DEFAULT_CATALOG_ID) -> dict[str, Any]:
+        catalog = load_catalog(catalog_id)
+        out: dict[str, Any] = {}
+        for spec in catalog.get("items") or []:
+            out[spec["id"]] = find_existing_assets(self.catalog_dest(catalog_id, spec["id"]))
+        return out
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -256,13 +382,15 @@ class Studio:
             stem = Path(filename).stem or "item"
             safe = "".join(c for c in stem if c.isalnum() or c in "-_ " or "\u4e00" <= c <= "\u9fff")[:80].strip() or "item"
             ext = Path(filename).suffix.lower() or ".png"
-            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}:
+            if ext not in IMAGE_EXTS:
                 ext = ".png"
             img_path = inbox / f"{item_id}{ext}"
             img_path.write_bytes(content)
             item = {
                 "id": item_id,
                 "name": safe,
+                "kind": "upload",
+                "stage": "mesh",
                 "status": "queued",
                 "imageFile": str(img_path),
                 "imageName": filename,
@@ -284,6 +412,101 @@ class Studio:
             raise RuntimeError("没有有效的参考图")
         self._save_state()
         return ids
+
+    def add_catalog_items(
+        self,
+        *,
+        catalog_id: str = DEFAULT_CATALOG_ID,
+        ids: list[str] | None = None,
+        mode: str = "auto",
+        overrides: dict[str, Any] | None = None,
+        force: bool = False,
+    ) -> tuple[list[str], list[dict[str, str]]]:
+        catalog = load_catalog(catalog_id)
+        image_model = catalog.get("imageModel") or {}
+        mesh_model = catalog.get("meshModel") or {}
+        wanted = list(catalog.get("items") or [])
+        if ids:
+            wanted = [x for x in wanted if x.get("id") in set(ids)]
+            missing = [i for i in ids if not any(x.get("id") == i for x in catalog.get("items") or [])]
+            if missing:
+                raise RuntimeError("清单里没有这些编号：" + ", ".join(missing))
+        if overrides:
+            save_catalog_overrides(catalog_id, overrides)
+            catalog = load_catalog(catalog_id)
+            wanted = [next(x for x in catalog["items"] if x["id"] == spec["id"]) for spec in wanted]
+        added: list[str] = []
+        skipped: list[dict[str, str]] = []
+        for spec in wanted:
+            kind = mode if mode in {"image", "image_then_3d"} else (spec.get("kind") or "image_then_3d")
+            if any(
+                x.get("catalogItemId") == spec["id"] and x.get("status") in {"queued", "running"}
+                for x in self.items
+            ):
+                skipped.append({"id": spec["id"], "reason": "已在队列中"})
+                continue
+            dest = self.catalog_dest(catalog_id, spec["id"])
+            existing = find_existing_assets(dest)
+            if not force:
+                if kind == "image" and existing["image"]:
+                    skipped.append({"id": spec["id"], "reason": "图片已存在"})
+                    continue
+                if kind == "image_then_3d" and existing["image"] and existing["mesh"]:
+                    skipped.append({"id": spec["id"], "reason": "图片和 3D 都已存在"})
+                    continue
+            resume_mesh = (
+                kind == "image_then_3d"
+                and existing["image"]
+                and not existing["mesh"]
+                and not force
+            )
+            item_id = uuid.uuid4().hex
+            item = {
+                "id": item_id,
+                "name": spec.get("name") or spec["id"],
+                "kind": kind,
+                "stage": "mesh" if resume_mesh else "image",
+                "status": "queued",
+                "imageFile": existing["imagePath"] if resume_mesh else None,
+                "imageName": Path(existing["imagePath"]).name if resume_mesh and existing["imagePath"] else None,
+                "catalogId": catalog_id,
+                "catalogItemId": spec["id"],
+                "templateId": spec.get("templateId"),
+                "slot": spec.get("slot"),
+                "prompt": spec.get("prompt") or "",
+                "negativePrompt": spec.get("negativePrompt") or "",
+                "width": int(spec.get("width") or 1024),
+                "height": int(spec.get("height") or 1024),
+                "imageCkptName": self.cfg.get("imageCkptName") or image_model.get("ckptName"),
+                "imageSteps": int(self.cfg.get("imageSteps") or image_model.get("steps") or 6),
+                "imageCfg": float(self.cfg.get("imageCfg") if self.cfg.get("imageCfg") is not None else (image_model.get("cfg") or 2.0)),
+                "sampler": image_model.get("sampler") or "dpmpp_sde",
+                "scheduler": image_model.get("scheduler") or "karras",
+                "ckptName": mesh_model.get("ckptName") or self.cfg.get("ckptName"),
+                "steps": int(mesh_model.get("steps") or self.cfg.get("steps") or 20),
+                "resolution": int(mesh_model.get("resolution") or self.cfg.get("resolution") or 3072),
+                "octreeResolution": int(
+                    mesh_model.get("octreeResolution") or self.cfg.get("octreeResolution") or 256
+                ),
+                "seed": None,
+                "relayJobId": None,
+                "outputs": [],
+                "error": None,
+                "createdAt": time.time(),
+                "updatedAt": time.time(),
+            }
+            self.items.append(item)
+            added.append(item_id)
+            if resume_mesh:
+                self.log(f"已加入队列：{item['name']}（沿用已有图片，只补 3D）")
+            else:
+                self.log(f"已加入队列：{item['name']}（{'先出图再出 3D' if kind == 'image_then_3d' else '只出图'}）")
+        if not added:
+            if skipped:
+                raise RuntimeError("没有可生成的条目，清单里选中的都已完成或已在队列中。若要重做，请勾选「重新生成」。")
+            raise RuntimeError("没有可生成的条目")
+        self._save_state()
+        return added, skipped
 
     def start(self) -> None:
         if self.running:
@@ -366,8 +589,186 @@ class Studio:
             self.log("连续生成已打断" if self.cancel_requested else "连续生成已结束")
 
     def _process_item(self, item: dict[str, Any]) -> None:
-        self.log(f"开始生成：{item['name']}")
-        content = Path(item["imageFile"]).read_bytes()
+        kind = item.get("kind") or "upload"
+        stage = item.get("stage") or ("mesh" if kind == "upload" else "image")
+        if kind in {"image", "image_then_3d"} and stage != "mesh":
+            self.log(f"开始出图：{item['name']}")
+            self._run_txt2img(item)
+            if self.cancel_requested:
+                return
+            if kind == "image":
+                self._mark_done(item)
+                return
+            with self.lock:
+                item["stage"] = "mesh"
+                item["updatedAt"] = time.time()
+                self._save_state()
+        self.log(f"开始生成 3D：{item['name']}")
+        self._run_img2mesh(item)
+        if not self.cancel_requested:
+            self._mark_done(item)
+
+    def _mark_done(self, item: dict[str, Any]) -> None:
+        with self.lock:
+            item["status"] = "done"
+            item["stage"] = "done"
+            item["updatedAt"] = time.time()
+            item["error"] = None
+            self._save_state()
+        self.log(f"{item['name']} 完成")
+
+    def _submit_prompt_job(self, item: dict[str, Any], prompt: dict[str, Any], files: list[tuple[str, str, bytes, str]] | None, extra: dict[str, Any]) -> str:
+        fields = {
+            "prompt": json.dumps(prompt, ensure_ascii=False),
+            "client_id": "shared-city-asset-studio",
+            "extra": json.dumps(extra, ensure_ascii=False),
+            "timeout_sec": str(self.cfg["timeoutSec"]),
+        }
+        if files:
+            body, ctype = encode_multipart(fields, files)
+            created = relay_json(self.cfg, "POST", "/api/jobs", data=body, headers={"Content-Type": ctype}, timeout=120)
+        else:
+            payload = json.dumps(
+                {
+                    "prompt": prompt,
+                    "client_id": "shared-city-asset-studio",
+                    "extra": extra,
+                    "timeout_sec": int(self.cfg["timeoutSec"]),
+                },
+                ensure_ascii=False,
+            ).encode("utf-8")
+            created = relay_json(
+                self.cfg,
+                "POST",
+                "/api/jobs/json",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                timeout=120,
+            )
+        job_id = (created or {}).get("id")
+        if not job_id:
+            raise RuntimeError("中转站没有返回任务编号")
+        with self.lock:
+            item["relayJobId"] = job_id
+            item["updatedAt"] = time.time()
+            self._save_state()
+        self.log(f"{item['name']} 已提交中转任务 {job_id}")
+        return job_id
+
+    def _wait_job(self, item: dict[str, Any], job_id: str) -> dict[str, Any]:
+        interval = max(1.0, self.cfg["pollIntervalMs"] / 1000)
+        deadline = time.time() + int(self.cfg["timeoutSec"])
+        meta = None
+        interrupted = False
+        last_log = None
+        while time.time() < deadline:
+            if self.cancel_requested and not interrupted:
+                self._interrupt_current(item)
+                interrupted = True
+                deadline = min(deadline, time.time() + 90)
+            meta = relay_json(self.cfg, "GET", f"/api/jobs/{job_id}", timeout=30)
+            logs = (meta or {}).get("logs") or []
+            if logs:
+                last = logs[-1].get("m") if isinstance(logs[-1], dict) else str(logs[-1])
+                if last and last != last_log:
+                    last_log = last
+                    self.log(f"{item['name']}: {last}")
+            if (meta or {}).get("status") in {"done", "failed"}:
+                break
+            time.sleep(interval)
+        else:
+            raise TimeoutError("等待中转站超时")
+        if not meta:
+            raise RuntimeError("没有收到任务状态")
+        if self.cancel_requested and meta.get("status") != "done":
+            with self.lock:
+                item["status"] = "cancelled"
+                item["error"] = meta.get("error") or "已中途打断"
+                item["updatedAt"] = time.time()
+                self._save_state()
+            self.log(f"{item['name']} 已打断")
+            return meta
+        if meta.get("status") == "failed":
+            raise RuntimeError(meta.get("error") or "中转任务失败")
+        return meta
+
+    def _download_outputs(
+        self,
+        item: dict[str, Any],
+        job_id: str,
+        names: list[str],
+        prefer: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        dest_dir = self.item_dest_dir(item)
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        chosen = names
+        if prefer:
+            filtered = [n for n in names if Path(n).suffix.lower() in prefer]
+            if filtered:
+                chosen = filtered
+        if not chosen:
+            raise RuntimeError("生成完成但没有回传可用文件")
+        saved: list[dict[str, Any]] = []
+        for name in chosen:
+            _, raw, _ = relay_request(self.cfg, "GET", f"/api/jobs/{job_id}/outputs/{name}", timeout=600)
+            suffix = Path(name).suffix.lower() or ".bin"
+            dest = dest_dir / f"{item['name']}{suffix}"
+            if dest.exists():
+                dest = dest_dir / f"{item['name']}_{Path(name).name}"
+            dest.write_bytes(raw)
+            rec = {
+                "name": dest.name,
+                "path": str(dest),
+                "url": f"/api/files/{item['id']}/{dest.name}",
+                "bytes": len(raw),
+            }
+            saved.append(rec)
+            self.log(f"{item['name']} 已保存 {dest}")
+        with self.lock:
+            item["outputs"] = list(item.get("outputs") or []) + saved
+            item["updatedAt"] = time.time()
+            self._save_state()
+        return saved
+
+    def _run_txt2img(self, item: dict[str, Any]) -> None:
+        image_model_opts = {
+            "imageCkptName": item.get("imageCkptName") or self.cfg.get("imageCkptName"),
+            "prompt": item.get("prompt"),
+            "negativePrompt": item.get("negativePrompt"),
+            "imageSteps": item.get("imageSteps") or self.cfg.get("imageSteps"),
+            "imageCfg": item.get("imageCfg") if item.get("imageCfg") is not None else self.cfg.get("imageCfg"),
+            "width": item.get("width") or 1024,
+            "height": item.get("height") or 1024,
+            "sampler": item.get("sampler"),
+            "scheduler": item.get("scheduler"),
+            "seed": item.get("seed"),
+        }
+        prompt = build_sdxl_txt2img_prompt(image_model_opts)
+        job_id = self._submit_prompt_job(
+            item,
+            prompt,
+            None,
+            {"kind": "txt2img", "source": "shared-city-asset-studio", "name": item["name"]},
+        )
+        meta = self._wait_job(item, job_id)
+        if item.get("status") == "cancelled":
+            return
+        outs = meta.get("outputs") or []
+        saved = self._download_outputs(item, job_id, outs, IMAGE_EXTS)
+        image = next((x for x in saved if Path(x["path"]).suffix.lower() in IMAGE_EXTS), None)
+        if not image:
+            raise RuntimeError("文生图完成但没有回传图片")
+        with self.lock:
+            item["imageFile"] = image["path"]
+            item["imageName"] = image["name"]
+            item["updatedAt"] = time.time()
+            self._save_state()
+
+    def _run_img2mesh(self, item: dict[str, Any]) -> None:
+        image_file = item.get("imageFile")
+        if not image_file or not Path(image_file).is_file():
+            raise RuntimeError("还没有可用于生成 3D 的图片")
+        content = Path(image_file).read_bytes()
         prompt = build_hunyuan_prompt(
             {
                 "imageName": "portal_ref.png",
@@ -378,92 +779,19 @@ class Studio:
                 "seed": item.get("seed"),
             }
         )
-        body, ctype = encode_multipart(
-            {
-                "prompt": json.dumps(prompt, ensure_ascii=False),
-                "client_id": "shared-city-asset-studio",
-                "extra": json.dumps(
-                    {"kind": "hunyuan3d", "source": "shared-city-asset-studio", "name": item["name"]},
-                    ensure_ascii=False,
-                ),
-                "timeout_sec": str(self.cfg["timeoutSec"]),
-            },
+        job_id = self._submit_prompt_job(
+            item,
+            prompt,
             [("files", "portal_ref.png", content, "image/png")],
+            {"kind": "hunyuan3d", "source": "shared-city-asset-studio", "name": item["name"]},
         )
-        created = relay_json(self.cfg, "POST", "/api/jobs", data=body, headers={"Content-Type": ctype}, timeout=120)
-        job_id = created["id"]
-        with self.lock:
-            item["relayJobId"] = job_id
-            item["updatedAt"] = time.time()
-            self._save_state()
-        self.log(f"{item['name']} 已提交中转任务 {job_id}")
-
-        interval = max(1.0, self.cfg["pollIntervalMs"] / 1000)
-        deadline = time.time() + int(self.cfg["timeoutSec"])
-        meta = None
-        interrupted = False
-        while time.time() < deadline:
-            if self.cancel_requested and not interrupted:
-                self._interrupt_current(item)
-                interrupted = True
-                deadline = min(deadline, time.time() + 90)
-            meta = relay_json(self.cfg, "GET", f"/api/jobs/{job_id}", timeout=30)
-            logs = (meta or {}).get("logs") or []
-            if logs:
-                last = logs[-1].get("m") if isinstance(logs[-1], dict) else str(logs[-1])
-                if last:
-                    self.log(f"{item['name']}: {last}")
-            if (meta or {}).get("status") in {"done", "failed"}:
-                break
-            time.sleep(interval)
-        else:
-            raise TimeoutError("等待中转站超时")
-
-        if not meta:
-            raise RuntimeError("没有收到任务状态")
-
-        if self.cancel_requested and meta.get("status") != "done":
-            with self.lock:
-                item["status"] = "cancelled"
-                item["error"] = meta.get("error") or "已中途打断"
-                item["updatedAt"] = time.time()
-                self._save_state()
-            self.log(f"{item['name']} 已打断")
+        meta = self._wait_job(item, job_id)
+        if item.get("status") == "cancelled":
             return
-
-        if meta.get("status") == "failed":
-            raise RuntimeError(meta.get("error") or "中转任务失败")
-
         outs = meta.get("outputs") or []
         if not outs:
             raise RuntimeError("生成完成但没有回传文件（检查 SaveGLB / Worker 是否收集 3d）")
-
-        dest_dir = Path(self.cfg["outputDir"]) / item["id"]
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        saved = []
-        for name in outs:
-            _, raw, _ = relay_request(self.cfg, "GET", f"/api/jobs/{job_id}/outputs/{name}", timeout=600)
-            suffix = Path(name).suffix or ".bin"
-            dest = dest_dir / f"{item['name']}{suffix}"
-            if dest.exists():
-                dest = dest_dir / f"{item['name']}_{Path(name).name}"
-            dest.write_bytes(raw)
-            saved.append(
-                {
-                    "name": dest.name,
-                    "path": str(dest),
-                    "url": f"/api/files/{item['id']}/{dest.name}",
-                    "bytes": len(raw),
-                }
-            )
-            self.log(f"{item['name']} 已保存 {dest}")
-        with self.lock:
-            item["status"] = "done"
-            item["outputs"] = saved
-            item["updatedAt"] = time.time()
-            item["error"] = None
-            self._save_state()
-        self.log(f"{item['name']} 完成")
+        self._download_outputs(item, job_id, outs, MESH_EXTS)
 
     def health(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -495,12 +823,17 @@ class Studio:
             "octreeResolution",
             "timeoutSec",
             "pollIntervalMs",
+            "imageCkptName",
+            "imageSteps",
+            "imageCfg",
         }
         local = _load_json(ROOT / "config.local.json")
         for key, value in patch.items():
             if key in allowed and value is not None and value != "":
-                if key in {"steps", "resolution", "octreeResolution", "timeoutSec", "pollIntervalMs"}:
+                if key in {"steps", "resolution", "octreeResolution", "timeoutSec", "pollIntervalMs", "imageSteps"}:
                     value = int(value)
+                elif key == "imageCfg":
+                    value = float(value)
                 local[key] = value
                 self.cfg[key] = value
         self.cfg["relayUrl"] = str(self.cfg["relayUrl"]).rstrip("/")
@@ -547,7 +880,6 @@ def parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], lis
             if item.startswith("name="):
                 name = item[5:].strip().strip('"')
             elif item.startswith("filename*="):
-                # RFC 5987
                 raw = item.split("=", 1)[1]
                 if "''" in raw:
                     filename = unquote(raw.split("''", 1)[1].strip('"'))
@@ -561,7 +893,7 @@ def parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], lis
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SharedCityAssetStudio/1.0"
+    server_version = "SharedCityAssetStudio/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print("[http] " + (fmt % args), flush=True)
@@ -612,6 +944,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self._json(200, studio.health())
             return
+        if path == "/api/catalog":
+            catalog = load_catalog()
+            with studio.lock:
+                existing = studio.existing_map(catalog.get("id") or DEFAULT_CATALOG_ID)
+            self._json(200, {"catalog": catalog, "existing": existing})
+            return
         if path.startswith("/api/inbox/"):
             item_id = path.rsplit("/", 1)[-1]
             with studio.lock:
@@ -619,7 +957,7 @@ class Handler(BaseHTTPRequestHandler):
             if not item:
                 self._json(404, {"error": "item not found"})
                 return
-            src = Path(item["imageFile"])
+            src = Path(item["imageFile"]) if item.get("imageFile") else Path()
             if not src.is_file():
                 self._json(404, {"error": "image not found"})
                 return
@@ -632,7 +970,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "bad path"})
                 return
             item_id, name = parts
-            dest = Path(studio.cfg["outputDir"]) / item_id / Path(name).name
+            with studio.lock:
+                item = next((x for x in studio.items if x["id"] == item_id), None)
+            dest = None
+            if item:
+                dest = studio.item_dest_dir(item) / Path(name).name
+            if dest is None or not dest.is_file():
+                dest = Path(studio.cfg["outputDir"]) / item_id / Path(name).name
             if not dest.is_file():
                 self._json(404, {"error": "file not found"})
                 return
@@ -656,6 +1000,17 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/queue/add":
                 self._queue_add()
+                return
+            if path == "/api/catalog/start":
+                self._catalog_start()
+                return
+            if path == "/api/catalog/prompts":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                save_catalog_overrides(body.get("catalogId") or DEFAULT_CATALOG_ID, body.get("overrides") or {})
+                catalog = load_catalog(body.get("catalogId") or DEFAULT_CATALOG_ID)
+                with studio.lock:
+                    existing = studio.existing_map(catalog.get("id") or DEFAULT_CATALOG_ID)
+                self._json(200, {"ok": True, "catalog": catalog, "existing": existing})
                 return
             if path == "/api/queue/start":
                 with studio.lock:
@@ -684,6 +1039,27 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "not found"})
         except Exception as e:
             self._json(400, {"error": str(e)})
+
+    def _catalog_start(self) -> None:
+        body = json.loads(self._read_body().decode("utf-8") or "{}")
+        ids = body.get("ids")
+        if ids is not None and not isinstance(ids, list):
+            raise ValueError("ids 必须是数组")
+        auto_start = body.get("autoStart", True)
+        with studio.lock:
+            added, skipped = studio.add_catalog_items(
+                catalog_id=body.get("catalogId") or DEFAULT_CATALOG_ID,
+                ids=ids,
+                mode=body.get("mode") or "auto",
+                overrides=body.get("overrides") or {},
+                force=bool(body.get("force")),
+            )
+            if auto_start:
+                studio.start()
+            snap = studio.snapshot()
+        snap["addedIds"] = added
+        snap["skipped"] = skipped
+        self._json(200, snap)
 
     def _queue_add(self) -> None:
         content_type = self.headers.get("Content-Type") or ""

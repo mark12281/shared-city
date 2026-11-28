@@ -265,8 +265,10 @@ npm test
 
 素材工坊是一个在开发机上运行的本机小网站，用于经现有中转站调用内网 GPU 电脑上的 ComfyUI / Hunyuan3D，把参考图连续生成为 3D 模型（GLB），支持连续队列生成和中途打断。它不参与游戏运行时（摊位、街道、API 均不受影响），详细说明见 [`tools/asset-studio/README.md`](tools/asset-studio/README.md)。
 
+现在工坊支持**按官方清单自动生成**：不必先导入参考图，官方清单已经把每种摊位需要哪些素材、用什么提示词都写好了，点一下「按清单自动生成图片和 3D」就会先文生图、再从图生成 3D，一个做完自动做下一个，随时可以中途打断（没开始的条目立刻取消，正在跑的一条会经中转站向 ComfyUI 发中断，中断后再点一次会从缺的那一步接着做）。招牌和说明牌不生成，由游戏直接把摊位标题、说明画上去，避免模型把字写乱。清单位置在 `tools/asset-studio/catalog/official-v1.json`（第一批：四种摊位各 4 件货架展品图 + 3D、外加 4 张横幅底图），成品保存在 `D:\游戏\shared-city-assets\official-v1\<条目id>\`。自定义参考图入口仍然保留。
+
 - **目录位置**：仓库里的位置是 `tools/asset-studio/`；你的电脑上如果已有独立拷贝 `D:\游戏\shared-city-asset-studio`，也可以继续直接用那份，两者代码相同。
-- **本机运行**：进入该目录后执行 `python server.py`，或双击 `start.ps1` / `start.bat`，然后打开 http://127.0.0.1:8787/（服务只监听 `127.0.0.1`，外网访问不到）。
-- **成品输出**：生成的 GLB 默认写到本机 `D:\游戏\shared-city-assets`。
+- **本机运行**：进入该目录后执行 `python server.py`，或双击 `start.ps1` / `start.bat`，然后打开 http://127.0.0.1:8787/（服务只监听 `127.0.0.1`，外网访问不到；启动新版前先停掉旧进程，否则页面还是上一版「必须先导入图片」的样子）。
+- **成品输出**：生成的 GLB 默认写到本机 `D:\游戏\shared-city-assets`，按官方清单生成的文件再按 `official-v1/<条目id>/` 分目录存放。
 - **中转口令**：只从本机 `D:\github\comfy-relay-bundle\RELAY_TOKEN.txt` 读取，或环境变量 `RELAY_TOKEN`；**口令禁止写入仓库**。
-- **不入库内容**：`config.local.json`、`inbox/`、`outputs/`、`.queue-state.json`、`__pycache__/` 以及任何口令文件都不要提交（`tools/asset-studio/.gitignore` 已配置忽略）。
+- **不入库内容**：`config.local.json`、`inbox/`、`outputs/`、`.queue-state.json`、`__pycache__/`、`catalog/overrides.json` 以及任何口令文件都不要提交（`tools/asset-studio/.gitignore` 已配置忽略）。
