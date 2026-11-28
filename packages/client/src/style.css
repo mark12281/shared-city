@@ -1,0 +1,440 @@
+/**
+ * 模块用途：客户端全局样式（界面全部为简体中文）。
+ * 布局原则：3D 画布铺满全屏，UI 以悬浮卡片形式叠加，深色毛玻璃风格。
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  background: #10141c;
+  color: #e8eaf0;
+  user-select: none;
+}
+
+#app,
+#app canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- 顶部栏 ---------- */
+
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: rgba(16, 20, 28, 0.72);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+#topnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  font: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(56, 96, 178, 0.9);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.btn:hover {
+  filter: brightness(1.15);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn.danger {
+  background: rgba(170, 56, 56, 0.9);
+}
+
+.btn.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- 弹窗与面板 ---------- */
+
+#modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  background: rgba(22, 27, 38, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 20px 22px;
+  pointer-events: auto;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+
+.panel h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin: 14px 0 8px;
+  color: #aab3c5;
+}
+
+.close {
+  border: none;
+  background: transparent;
+  color: #98a2b3;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+/* ---------- 表单 ---------- */
+
+label.field {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #aab3c5;
+}
+
+label.field input,
+label.field textarea,
+label.field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  color: #e8eaf0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+label.field input:focus,
+label.field textarea:focus {
+  border-color: #4f7ef7;
+}
+
+label.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: #c6cdbe;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+label.check input {
+  margin-top: 3px;
+}
+
+/* ---------- 模板选择卡片 ---------- */
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.template-card {
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.template-card:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.template-card.active {
+  border-color: #4f7ef7;
+  background: rgba(79, 126, 247, 0.12);
+}
+
+.template-card .t-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.template-card .t-summary {
+  font-size: 12px;
+  color: #98a2b3;
+  margin-top: 4px;
+}
+
+.template-card .t-current {
+  font-size: 12px;
+  color: #7ee08a;
+  margin-top: 6px;
+}
+
+/* ---------- 槽位列表 ---------- */
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.slot-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #98a2b3;
+  text-align: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.slot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slot-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.slot-info .s-label {
+  font-weight: 600;
+}
+
+.slot-info .s-hint {
+  font-size: 12px;
+  color: #98a2b3;
+  margin-top: 2px;
+}
+
+/* ---------- 绑定链接 ---------- */
+
+.bind-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  word-break: break-all;
+  margin: 8px 0;
+}
+
+.agent-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+}
+
+.agent-row .a-meta {
+  font-size: 12px;
+  color: #98a2b3;
+}
+
+/* ---------- 摊位信息卡（走近时显示） ---------- */
+
+#stall-card {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 15;
+  min-width: 260px;
+  max-width: 360px;
+  background: rgba(16, 20, 28, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+#stall-card .sc-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#stall-card .sc-owner {
+  font-size: 12px;
+  color: #98a2b3;
+  margin-top: 2px;
+}
+
+#stall-card .sc-desc {
+  font-size: 13px;
+  margin-top: 6px;
+  color: #c9d0de;
+}
+
+#stall-card .sc-hint {
+  font-size: 12px;
+  color: #7eb8f7;
+  margin-top: 8px;
+}
+
+#stall-card .sc-empty {
+  font-size: 13px;
+  color: #98a2b3;
+}
+
+/* ---------- 中央提示与轻提示 ---------- */
+
+#center-hint {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  background: rgba(16, 20, 28, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: #c9d0de;
+}
+
+#toasts {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: rgba(22, 27, 38, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid #4f7ef7;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  max-width: 320px;
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast.error {
+  border-left-color: #e05656;
+}
+
+.toast.ok {
+  border-left-color: #7ee08a;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 协议确认框 ---------- */
+
+.agreement-text {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #e0d6b8;
+  white-space: pre-line;
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* ---------- 说明面板 ---------- */
+
+.help-list {
+  font-size: 14px;
+  line-height: 2;
+}
+
+.help-list b {
+  display: inline-block;
+  min-width: 130px;
+  color: #7eb8f7;
+}
+
+.muted {
+  color: #98a2b3;
+  font-size: 12px;
+  line-height: 1.7;
+}

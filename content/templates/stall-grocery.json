@@ -1,0 +1,39 @@
+{
+  "schema": "shared-city/stall-template/1",
+  "id": "stall-grocery",
+  "name": "杂货摊",
+  "summary": "双货架日杂摊，带雨篷和纸箱，适合卖生活百货",
+  "version": 1,
+  "bounds": { "width": 4, "depth": 4, "height": 3 },
+  "objects": [
+    { "kind": "box", "position": { "x": 0, "y": 0.05, "z": 0 }, "width": 3.8, "height": 0.1, "depth": 3.8, "color": "#8f9a6a" },
+    { "kind": "model", "asset": "kenney/furniture-kit/table.glb", "position": { "x": -0.9, "y": 0.1, "z": 1 }, "scale": 2.2 },
+    { "kind": "model", "asset": "kenney/furniture-kit/table.glb", "position": { "x": 0.95, "y": 0.1, "z": 1 }, "scale": 2.2 },
+    { "kind": "model", "asset": "kenney/furniture-kit/bookcaseOpen.glb", "position": { "x": -1.3, "y": 0.1, "z": -1.5 }, "scale": 2.6 },
+    { "kind": "model", "asset": "kenney/furniture-kit/bookcaseOpenLow.glb", "position": { "x": 1.2, "y": 0.1, "z": -1.5 }, "scale": 2.6 },
+    { "kind": "model", "asset": "kenney/furniture-kit/cardboardBoxOpen.glb", "position": { "x": 0.2, "y": 0.1, "z": -1 }, "rotation": { "x": 0, "y": 15, "z": 0 }, "scale": 3 },
+    { "kind": "model", "asset": "kenney/furniture-kit/cardboardBoxClosed.glb", "position": { "x": 1.3, "y": 0.1, "z": -0.1 }, "rotation": { "x": 0, "y": -20, "z": 0 }, "scale": 2.5 },
+    { "kind": "box", "position": { "x": 0, "y": 2.45, "z": 0.2 }, "rotation": { "x": -8, "y": 0, "z": 0 }, "width": 3.9, "height": 0.08, "depth": 2.8, "color": "#b0452f" },
+    { "kind": "box", "position": { "x": -1.82, "y": 1.11, "z": 1.45 }, "width": 0.08, "height": 2.22, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": 1.82, "y": 1.11, "z": 1.45 }, "width": 0.08, "height": 2.22, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": -1.82, "y": 1.3, "z": -1.35 }, "width": 0.08, "height": 2.6, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "box", "position": { "x": 1.82, "y": 1.3, "z": -1.35 }, "width": 0.08, "height": 2.6, "depth": 0.08, "color": "#6d4c33" },
+    { "kind": "plane", "position": { "x": 0, "y": 2.5, "z": 1.52 }, "rotation": { "x": -8, "y": 0, "z": 0 }, "width": 2.6, "height": 0.55, "slot": "sign", "color": "#3f5a3a", "doubleSided": true },
+    { "kind": "plane", "position": { "x": 0, "y": 2.05, "z": 1.6 }, "width": 2.2, "height": 0.35, "slot": "banner", "color": "#e0b34c", "doubleSided": true },
+    { "kind": "plane", "position": { "x": -0.9, "y": 1.15, "z": 1.4 }, "rotation": { "x": -15, "y": 0, "z": 0 }, "width": 0.8, "height": 0.55, "slot": "description", "color": "#f3e9d2" },
+    { "kind": "plane", "position": { "x": -1.5, "y": 1.3, "z": -1.38 }, "rotation": { "x": -7, "y": 0, "z": 0 }, "width": 0.45, "height": 0.45, "slot": "item-1", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": -1.05, "y": 1.3, "z": -1.38 }, "rotation": { "x": -7, "y": 0, "z": 0 }, "width": 0.45, "height": 0.45, "slot": "item-2", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": 0.95, "y": 1.3, "z": -1.38 }, "rotation": { "x": -7, "y": 0, "z": 0 }, "width": 0.45, "height": 0.45, "slot": "item-3", "color": "#e8e2d0" },
+    { "kind": "plane", "position": { "x": 1.45, "y": 1.3, "z": -1.38 }, "rotation": { "x": -7, "y": 0, "z": 0 }, "width": 0.45, "height": 0.45, "slot": "item-4", "color": "#e8e2d0" }
+  ],
+  "slots": [
+    { "id": "sign", "label": "招牌", "hint": "摊位上方的招牌图，建议横长图（如 800×200）", "type": "image", "defaultRender": "title" },
+    { "id": "description", "label": "说明牌", "hint": "摆在摊位前的说明牌图片", "type": "image", "defaultRender": "description" },
+    { "id": "banner", "label": "横幅", "hint": "悬挂的横幅图，建议横长图（如 1200×210）", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-1", "label": "展品图一", "hint": "货架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-2", "label": "展品图二", "hint": "货架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-3", "label": "展品图三", "hint": "货架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" },
+    { "id": "item-4", "label": "展品图四", "hint": "货架上的展品图片，建议正方形", "type": "image", "defaultRender": "placeholder" }
+  ],
+  "defaults": { "title": "我的杂货摊", "description": "日用百货，应有尽有。" }
+}

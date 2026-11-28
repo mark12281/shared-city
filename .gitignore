@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# 本地数据（SQLite 数据库与用户上传的图片）
+data/
+
+# 构建产物
+packages/client/dist/
+
+# 环境与编辑器
+.env
+*.log
+.DS_Store
